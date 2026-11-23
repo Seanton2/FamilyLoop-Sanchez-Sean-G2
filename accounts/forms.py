@@ -12,8 +12,7 @@ class RegisterForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ['first_name', 'last_name', 'username', 'email', 'role']
-        labels = {'role': 'Register as'}
+        fields = ['first_name', 'last_name', 'username', 'email']
         help_texts = {'username': 'Letters, numbers and @ . + - _ only.'}
 
     def clean_email(self):
@@ -34,6 +33,7 @@ class RegisterForm(forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        user.role = 'MEMBER'  # every new account registers as a Family Member
         user.set_password(self.cleaned_data['password1'])  # hashes the password
         if commit:
             user.save()
