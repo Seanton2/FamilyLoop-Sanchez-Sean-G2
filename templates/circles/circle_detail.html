@@ -11,12 +11,10 @@
     {% if membership.role == 'ADMIN' %}
         <p><strong>Invite code:</strong> <span class="code">{{ circle.invite_code }}</span></p>
         <p><small>Share this code with family members so they can join.</small></p>
-        <a class="btn" href="{% url 'circle_edit' %}">Edit circle</a>
-         <form method="post" action="{% url 'circle_delete' %}" style="display: inline;"
-              onsubmit="return confirm('Delete this circle for everyone? This cannot be undone.');">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Delete circle</button>
-        </form>
+        <a class="btn" href="{% url 'circle_edit' circle.id %}">Edit circle</a>
+        <a class="btn btn-danger" href="{% url 'circle_delete' circle.id %}">Delete circle</a>
+    {% else %}
+        <a class="btn btn-danger" href="{% url 'leave_circle' circle.id %}">Leave circle</a>
     {% endif %}
 </div>
 
@@ -28,6 +26,7 @@
             <th>Username</th>
             <th>Role</th>
             <th>Joined</th>
+            {% if membership.role == 'ADMIN' %}<th>Action</th>{% endif %}
         </tr>
         {% for member in members %}
         <tr>
@@ -35,6 +34,14 @@
             <td>{{ member.user.username }}</td>
             <td>{{ member.get_role_display }}</td>
             <td>{{ member.joined_at|date:'M j, Y' }}</td>
+            {% if membership.role == 'ADMIN' %}
+            <td>
+                {% if member.user.id != user.id %}
+                <a class="btn btn-small" href="{% url 'transfer_admin' member.id %}">Make admin</a>
+                <a class="btn btn-danger btn-small" href="{% url 'remove_member' member.id %}">Remove</a>
+                {% endif %}
+            </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </table>
