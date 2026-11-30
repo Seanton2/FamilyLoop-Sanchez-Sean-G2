@@ -1,5 +1,12 @@
 from django.contrib.auth.models import AbstractUser, Group, Permission
+from django.core.validators import RegexValidator
 from django.db import models
+
+
+phone_validator = RegexValidator(
+    regex=r'^\+?[0-9\s\-]{7,20}$',
+    message='Enter a valid contact number (7-20 digits; spaces, dashes and a leading + are allowed).',
+)
 
 
 class CustomUser(AbstractUser):
@@ -13,7 +20,7 @@ class CustomUser(AbstractUser):
         default=Role.MEMBER,
     )
 
-    contact_number = models.CharField(max_length=20, blank=True)
+    contact_number = models.CharField(max_length=20, blank=True, validators=[phone_validator])
 
     # Fix the reverse accessor clash with auth.User
     groups = models.ManyToManyField(
