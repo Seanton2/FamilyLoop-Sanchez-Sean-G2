@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}403 | FamilyLoop{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+    <h2>Access denied</h2>
+    <p>You do not have permission to do that.</p>
+    <a class="btn" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}

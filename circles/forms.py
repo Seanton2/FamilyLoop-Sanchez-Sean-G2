@@ -10,10 +10,25 @@ class CircleForm(forms.ModelForm):
         labels = {'circle_name': 'Circle name'}
         help_texts = {'circle_name': 'Example: The Sanchez Family'}
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The user who owns the circle (used for the duplicate-name rule)
+        self.owner = user
+
     def clean_circle_name(self):
-        name = self.cleaned_data['circle_name'].strip()
+        name = ' '.join(self.cleaned_data['circle_name'].split())  # trim + collapse spaces
         if len(name) < 3:
             raise forms.ValidationError('Circle name must be at least 3 characters.')
+
+        owner = self.owner
+        if owner is None and self.instance.pk:
+            owner = self.instance.created_by
+        if owner is not None:
+            duplicates = FamilyCircle.objects.filter(created_by=owner, circle_name__iexact=name)
+            if self.instance.pk:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+            if duplicates.exists():
+                raise forms.ValidationError('You already have a circle with that name.')
         return name
 
 

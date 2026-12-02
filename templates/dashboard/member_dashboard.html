@@ -22,7 +22,7 @@
             {% for membership in memberships %}
                 <div style="border-top: 1px solid #eee; padding-top: 12px; margin-top: 12px;">
                     <p><strong>{{ membership.family_circle.circle_name }}</strong> ({{ membership.get_role_display }})</p>
-                    <p>Administrator: {{ membership.family_circle.created_by.first_name|default:membership.family_circle.created_by.username }}</p>
+                    <p>Created by: {{ membership.family_circle.created_by.first_name|default:membership.family_circle.created_by.username }}</p>
                     <a class="btn" href="{% url 'circle_detail_id' membership.family_circle.id %}" style="margin-top: 8px;">View & Monitor</a>
                 </div>
             {% endfor %}

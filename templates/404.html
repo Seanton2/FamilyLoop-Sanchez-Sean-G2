@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}404 | FamilyLoop{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+    <h2>Page not found</h2>
+    <p>The page you are looking for does not exist, or you do not have access to it.</p>
+    <a class="btn" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}
