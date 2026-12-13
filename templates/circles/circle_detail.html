@@ -3,47 +3,91 @@
 {% block title %}{{ circle.circle_name }} | FamilyLoop{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>{{ circle.circle_name }}</h2>
-    <span class="badge">{{ membership.get_role_display }}</span>
-    <p>Created on {{ circle.created_at|date:'F j, Y' }}</p>
+<div class="card hero">
+    <div class="row row-between">
+        <div class="person">
+            <span class="avatar big">{{ circle.circle_name|slice:":1"|upper }}</span>
+            <div>
+                <h2>{{ circle.circle_name }}</h2>
+                <p>Created {{ circle.created_at|date:'F j, Y' }} &middot; {{ members|length }} member{{ members|length|pluralize }}</p>
+            </div>
+        </div>
+        <span class="badge">{{ membership.get_role_display }}</span>
+    </div>
+</div>
 
+<div class="card">
     {% if membership.role == 'ADMIN' %}
-        <p><strong>Invite code:</strong> <span class="code">{{ circle.invite_code }}</span></p>
-        <p><small>Share this code with family members so they can join.</small></p>
-        <a class="btn" href="{% url 'circle_edit' circle.id %}">Edit circle</a>
-        <a class="btn btn-danger" href="{% url 'circle_delete' circle.id %}">Delete circle</a>
+        <h3>Invite family members</h3>
+        <p class="muted">Share this code. Anyone who enters it on the "Join with code" page becomes a member.</p>
+        <div class="row">
+            <span class="code" id="invite-code">{{ circle.invite_code }}</span>
+            <button type="button" class="btn btn-outline btn-small" id="copy-code">Copy code</button>
+        </div>
+        <div class="row" style="margin-top: 18px;">
+            <a class="btn" href="{% url 'circle_edit' circle.id %}">Edit circle</a>
+            <a class="btn btn-danger" href="{% url 'circle_delete' circle.id %}">Delete circle</a>
+        </div>
     {% else %}
+        <h3>Your membership</h3>
+        <p class="muted">You are a member of this circle. Only the administrator can invite or remove people.</p>
         <a class="btn btn-danger" href="{% url 'leave_circle' circle.id %}">Leave circle</a>
     {% endif %}
 </div>
 
 <div class="card">
     <h3>Members ({{ members|length }})</h3>
-    <table>
-        <tr>
-            <th>Name</th>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Joined</th>
-            {% if membership.role == 'ADMIN' %}<th>Action</th>{% endif %}
-        </tr>
-        {% for member in members %}
-        <tr>
-            <td>{{ member.user.first_name }} {{ member.user.last_name }}</td>
-            <td>{{ member.user.username }}</td>
-            <td>{{ member.get_role_display }}</td>
-            <td>{{ member.joined_at|date:'M j, Y' }}</td>
-            {% if membership.role == 'ADMIN' %}
-            <td>
-                {% if member.user.id != user.id %}
-                <a class="btn btn-small" href="{% url 'transfer_admin' member.id %}">Make admin</a>
-                <a class="btn btn-danger btn-small" href="{% url 'remove_member' member.id %}">Remove</a>
-                {% endif %}
-            </td>
-            {% endif %}
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    {% if membership.role == 'ADMIN' %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>
+                        <div class="person">
+                            <span class="avatar">{{ member.user.first_name|default:member.user.username|slice:":1"|upper }}</span>
+                            <span>{{ member.user.first_name }} {{ member.user.last_name }}{% if member.user.id == user.id %} <span class="badge soft">You</span>{% endif %}</span>
+                        </div>
+                    </td>
+                    <td>{{ member.user.username }}</td>
+                    <td><span class="badge {% if member.role != 'ADMIN' %}soft{% endif %}">{{ member.get_role_display }}</span></td>
+                    <td>{{ member.joined_at|date:'M j, Y' }}</td>
+                    {% if membership.role == 'ADMIN' %}
+                    <td>
+                        {% if member.user.id != user.id %}
+                        <a class="btn btn-small" href="{% url 'transfer_admin' member.id %}">Make admin</a>
+                        <a class="btn btn-danger btn-small" href="{% url 'remove_member' member.id %}">Remove</a>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var button = document.getElementById('copy-code');
+    var code = document.getElementById('invite-code');
+    if (!button || !code || !navigator.clipboard) { if (button) { button.style.display = 'none'; } return; }
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent.trim()).then(function () {
+        button.textContent = 'Copied!';
+        setTimeout(function () { button.textContent = 'Copy code'; }, 1800);
+      });
+    });
+  })();
+</script>
 {% endblock %}

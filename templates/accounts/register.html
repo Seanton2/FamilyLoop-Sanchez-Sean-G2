@@ -5,11 +5,12 @@
 {% block content %}
 <div class="card narrow">
     <h2>Create your account</h2>
+    <p class="muted">It only takes a minute. You can create or join a family circle afterwards.</p>
     <form method="post" novalidate>
         {% csrf_token %}
         {% include 'accounts/_form_fields.html' %}
         <button type="submit" class="btn">Register</button>
     </form>
-    <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    <p style="margin-top: 16px;">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
 </div>
 {% endblock %}
