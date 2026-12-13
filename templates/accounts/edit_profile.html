@@ -4,12 +4,14 @@
 
 {% block content %}
 <div class="card narrow">
-    <h2>Edit Profile</h2>
+    <h2>Edit profile</h2>
     <form method="post" novalidate>
         {% csrf_token %}
         {% include 'accounts/_form_fields.html' %}
-        <button type="submit" class="btn">Save changes</button>
-        <a href="{% url 'profile' %}">Cancel</a>
+        <div class="form-actions">
+            <button type="submit" class="btn">Save changes</button>
+            <a href="{% url 'profile' %}">Cancel</a>
+        </div>
     </form>
 </div>
 {% endblock %}

@@ -5,11 +5,14 @@
 {% block content %}
 <div class="card narrow">
     <h2>Join a family circle</h2>
+    <p class="muted">Enter the 8-character invite code from your family administrator.</p>
     <form method="post" novalidate>
         {% csrf_token %}
         {% include 'accounts/_form_fields.html' %}
-        <button type="submit" class="btn">Join circle</button>
-        <a href="{% url 'dashboard' %}">Cancel</a>
+        <div class="form-actions">
+            <button type="submit" class="btn">Join circle</button>
+            <a href="{% url 'dashboard' %}">Cancel</a>
+        </div>
     </form>
 </div>
 {% endblock %}

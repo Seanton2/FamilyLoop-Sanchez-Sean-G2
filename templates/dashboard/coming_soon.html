@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ feature.title }} | FamilyLoop{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+    <div style="font-size: 2.6rem;" aria-hidden="true">{{ feature.icon }}</div>
+    <h2>{{ feature.title }}</h2>
+    <span class="badge soon">Coming soon</span>
+    <p style="margin-top: 14px;">{{ feature.summary }}</p>
+    <p class="muted">This feature is planned for a future version of FamilyLoop. What it will include:</p>
+    <ul class="plans">
+        {% for plan in feature.plans %}<li>{{ plan }}</li>{% endfor %}
+    </ul>
+    <a class="btn" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}

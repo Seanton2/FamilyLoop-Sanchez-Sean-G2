@@ -1,3 +1,5 @@
+from django.db.models import Count, Q
+
 from .models import FamilyMember
 
 
@@ -12,6 +14,10 @@ def get_all_memberships(user):
     return (FamilyMember.objects
             .filter(user=user, membership_status='ACTIVE')
             .select_related('family_circle', 'family_circle__created_by')
+            .annotate(active_members=Count(
+                'family_circle__memberships',
+                filter=Q(family_circle__memberships__membership_status='ACTIVE'),
+            ))
             .order_by('-joined_at'))
 
 
