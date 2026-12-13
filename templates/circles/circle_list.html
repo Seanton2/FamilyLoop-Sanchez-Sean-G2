@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}My Family Circles | FamilyLoop{% endblock %}
+
+{% block content %}
+<div class="card hero">
+    <div class="row row-between">
+        <div>
+            <h2>My Family Circles</h2>
+            <p>Select a family circle to view members, invite codes, and settings.</p>
+        </div>
+        <div class="row">
+            <a class="btn" href="{% url 'circle_create' %}">Create circle</a>
+            <a class="btn btn-outline" href="{% url 'circle_join' %}">Join with code</a>
+        </div>
+    </div>
+</div>
+
+{% for m in memberships %}
+<div class="card">
+    <div class="row row-between">
+        <div class="person">
+            <span class="avatar big">{{ m.family_circle.circle_name|slice:":1"|upper }}</span>
+            <div>
+                <h3>{{ m.family_circle.circle_name }}</h3>
+                <p class="muted">
+                    Created {{ m.family_circle.created_at|date:'F j, Y' }}
+                    &middot; <span class="badge {% if m.role != 'ADMIN' %}soft{% endif %}">{{ m.get_role_display }}</span>
+                </p>
+            </div>
+        </div>
+        <a class="btn" href="{% url 'circle_detail_id' m.family_circle.id %}">View circle</a>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

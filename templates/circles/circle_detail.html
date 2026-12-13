@@ -3,6 +3,9 @@
 {% block title %}{{ circle.circle_name }} | FamilyLoop{% endblock %}
 
 {% block content %}
+<div style="margin-bottom: 14px;">
+    <a class="btn btn-outline btn-small" href="{% url 'circle_detail' %}">&larr; All my circles</a>
+</div>
 <div class="card hero">
     <div class="row row-between">
         <div class="person">

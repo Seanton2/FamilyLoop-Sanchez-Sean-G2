@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from .forms import CircleForm, JoinCircleForm
 from .models import FamilyCircle, FamilyMember
-from .utils import get_membership
 
 
 # ---------- helpers ----------
@@ -87,14 +86,23 @@ def circle_create(request):
 
 @login_required
 def circle_detail(request, circle_id=None):
-    if circle_id:
-        membership = get_my_membership_or_404(request.user, circle_id)
-    else:
-        membership = get_membership(request.user)
+    if circle_id is None:
+        memberships = list(
+            FamilyMember.objects.filter(
+                user=request.user,
+                membership_status=FamilyMember.Status.ACTIVE,
+                family_circle__is_active=True,
+            )
+            .select_related('family_circle')
+            .order_by('-family_circle__created_at')
+        )
+        if not memberships:
+            return redirect('circle_join')
+        return render(request, 'circles/circle_list.html', {
+            'memberships': memberships,
+        })
 
-    if membership is None:
-        return redirect('circle_join')
-
+    membership = get_my_membership_or_404(request.user, circle_id)
     circle = membership.family_circle
     members = circle.memberships.filter(membership_status='ACTIVE').select_related('user')
     return render(request, 'circles/circle_detail.html', {
