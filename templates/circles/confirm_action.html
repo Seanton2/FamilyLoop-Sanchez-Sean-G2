@@ -8,8 +8,10 @@
     <p>{{ message }}</p>
     <form method="post">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">{{ button }}</button>
-        <a href="{% url cancel_url_name cancel_args.0 %}">Cancel</a>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">{{ button }}</button>
+            <a href="{% url cancel_url_name cancel_args.0 %}">Cancel</a>
+        </div>
     </form>
 </div>
 {% endblock %}

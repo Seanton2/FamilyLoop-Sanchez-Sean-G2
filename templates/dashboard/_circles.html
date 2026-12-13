@@ -1,0 +1,29 @@
+<div class="card">
+    <div class="row row-between">
+        <h3>My family circles</h3>
+        <div class="row">
+            <a class="btn btn-small" href="{% url 'circle_create' %}">Create a circle</a>
+            <a class="btn btn-small btn-outline" href="{% url 'circle_join' %}">Join with code</a>
+        </div>
+    </div>
+
+    {% if memberships %}
+        {% for membership in memberships %}
+        <div class="circle-item">
+            <div class="person">
+                <span class="avatar">{{ membership.family_circle.circle_name|slice:":1"|upper }}</span>
+                <div>
+                    <strong>{{ membership.family_circle.circle_name }}</strong><br>
+                    <span class="muted">{{ membership.active_members }} member{{ membership.active_members|pluralize }} &middot; created by {{ membership.family_circle.created_by.first_name|default:membership.family_circle.created_by.username }}</span>
+                </div>
+            </div>
+            <div class="row">
+                <span class="badge {% if membership.role != 'ADMIN' %}soft{% endif %}">{{ membership.get_role_display }}</span>
+                <a class="btn btn-small" href="{% url 'circle_detail_id' membership.family_circle.id %}">View circle</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted" style="margin-top: 12px;">You are not in any family circle yet. Create one, or join with an invite code from your family administrator.</p>
+    {% endif %}
+</div>
